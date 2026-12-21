@@ -1,0 +1,516 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dist}[1]{\lVert #1\rVert}
+\newcommand{\Sp}{S'}
+\newcommand{\Lon}{\mathcal{L}}
+
+\title{How long can the lonely runner wait?}
+\author{Efrain Calles-Arnaiz}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+In the Lonely Runner Conjecture with $n$ runners, the stationary runner is lonely at time $t$ when every moving runner, with positive integer speed $v$, satisfies $\dist{tv}\ge 1/n$. We study the first such time $T(V)$ in $(0,1)$ and its largest value $\tau(n)$ over speed sets that have a lonely time. We prove, for every $n\ge5$, that among the sets obtained from the standard set $(1,\dots,n-1)$ by replacing speed $2$ with one new speed $w$, the first lonely time is largest exactly for $w=n$ (odd $n$) and $w=n(n-1)$ (even $n$), with values $F(n)=\tfrac12-\tfrac{n-2}{2n^2}$ and $F(n)=\tfrac12-\tfrac{n^2/2-n-1}{n^2(n-1)}$; hence $\tau(n)\ge F(n)>\tfrac12-\tfrac1{2n}$. We prove that a set containing an even speed $e$ and having a lonely time satisfies $T(V)\le\tfrac12-\tfrac1{ne}$. We then reduce the question for sets within two or three changes of the standard set to finite computations, and settle these with machine-checkable certificates: for $9\le n\le57$ (two changes) and $10\le n\le30$ (three changes), every such set without speed $2$ has a lonely time at most $F(n)$, and we list all exceptions for smaller $n$. These results concern sets near the standard set; for general sets we state the conjecture $\tau(n)=F(n)$ for $n\ge10$.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}
+
+Let $n\ge2$ runners start together on a circular track of length $1$ and run at distinct constant speeds. The Lonely Runner Conjecture, due to Wills and to Cusick, states that each runner is at some time at distance at least $1/n$ from all the others; see the survey of Perarnau and Serra~\cite{PS25}. It suffices to show that a stationary runner at $0$ becomes lonely when the other $k=n-1$ runners have distinct positive integer speeds. The conjecture has recently been proved with computer assistance for a growing number of runners \cite{Ros25a,Tra25,Ros25b,ST26,All26}.
+
+We ask \emph{when} the stationary runner first becomes lonely. The question appears as ``time to get lonely'' in \cite[\S10.4]{PS25}; Rifford~\cite{Rif22} studies it measured in laps of the slowest runner. Here time is measured directly in $(0,1)$.
+
+\subsection{Definitions}
+Throughout, $n\ge3$ and $k=n-1$. For real $x$, $\dist{x}=\min_{m\in\mathbb Z}|x-m|$.
+
+\begin{definition}\label{def:main}
+Let $V$ be a set of $k$ distinct positive integers.
+\begin{enumerate}
+\item A speed $v$ is \emph{lonely at $t$} if $\dist{tv}\ge1/n$; otherwise it is \emph{non-lonely at $t$}. A time $t$ is a \emph{lonely time of $V$} if every $v\in V$ is lonely at $t$. We write $\Lon(V)$ for the set of lonely times of $V$ in $\mathbb R$.
+\item If $\Lon(V)\cap(0,1)\neq\emptyset$, the \emph{first lonely time} is $T(V)=\min\bigl(\Lon(V)\cap(0,1)\bigr)$.
+\item $\tau(n)=\sup\{T(V)\}$ over the sets $V$ of size $k$ that have a lonely time in $(0,1)$.
+\item The \emph{standard set} is $\{1,\dots,k\}$. A set is obtained by \emph{$r$ changes} if it equals $(\{1,\dots,k\}\setminus R)\cup A$ with $|R|=|A|=r$ and every element of $A$ larger than $k$. We put $\Sp=\{1,3,4,\dots,n-1\}$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Domain of $\tau$]\label{rem:domain}
+The supremum in (3) is over sets \emph{that have a lonely time}; this avoids assuming the conjecture. If the conjecture holds for $n$, every set has a lonely time and $\tau(n)$ is the supremum over all sets of $k$ distinct positive integers. Every statement below about $\tau(n)$ or $T(V)$ is made only for sets that have a lonely time, unless a lonely time is exhibited.
+\end{remark}
+
+We write
+\[
+F(n)=\begin{cases}\dfrac12-\dfrac{n-2}{2n^2},& n\text{ odd},\\[2ex]\dfrac12-\dfrac{n^2/2-n-1}{n^2(n-1)},& n\text{ even},\end{cases}
+\qquad
+E(n)=\begin{cases}\dfrac1{2n},& n\text{ odd},\\[2ex]\dfrac{n-2}{2n(n-1)},& n\text{ even}.\end{cases}
+\]
+
+\subsection{Results and their status}
+The paper contains three kinds of statements, kept apart throughout.
+\begin{enumerate}
+\item \emph{Proofs valid for every $n$.} Theorem~\ref{thm:replace2} (best replacement of speed $2$, with uniqueness), Corollary~\ref{cor:lower} ($\tau(n)\ge F(n)$), Theorem~\ref{thm:even} and Corollary~\ref{cor:two} (even speeds, speed $2$); all of these are also formally verified in Lean (see \emph{Formal verification} at the end of Section~7).
+\item \emph{Computer-assisted proofs for finite ranges of $n$}, restricted to sets within two or three changes of the standard set: Theorems~\ref{thm:two} and~\ref{thm:three}. Their computational part is a finite list of exact checks recorded in certificates that an independent short program verifies (Appendix~\ref{app:cert}).
+\item \emph{Evidence and conjecture.} Capped searches with four to nine changes (Section~\ref{sec:search}) prove nothing about the sets outside their caps; Conjecture~\ref{conj:main} is open. Optimality among sets within two or three changes does not imply optimality among all sets.
+\end{enumerate}
+
+%=====================================================================
+\section{Lonely and non-lonely times}
+
+\begin{lemma}\label{lem:windows}
+Let $v\ge1$ and $n\ge3$. The set of times at which $v$ is non-lonely is the disjoint union of the open intervals
+\[
+W_{v,m}=\Bigl(\frac{m-1/n}{v},\ \frac{m+1/n}{v}\Bigr),\qquad m\in\mathbb Z,
+\]
+each of length $\tfrac2{nv}$, consecutive ones separated by closed gaps of length $\tfrac{n-2}{nv}>0$. Consequently $\Lon(V)$ is closed, and $\Lon(V)\cap[0,1]$ is a finite union of closed intervals, some possibly single points.
+\end{lemma}
+
+\begin{proof}
+$\dist{tv}<1/n$ iff $|tv-m|<1/n$ for some integer $m$, that is $t\in W_{v,m}$. Consecutive centres $m/v$ are $1/v$ apart and $\tfrac2{nv}<\tfrac1v$ for $n\ge3$, so the windows are disjoint with gaps $\tfrac1v-\tfrac2{nv}$. $\Lon(V)$ is the complement of a union of open sets, hence closed; in $[0,1]$ only finitely many windows occur.
+\end{proof}
+
+\begin{lemma}[Symmetry]\label{lem:sym}
+$t\in\Lon(V)$ iff $1-t\in\Lon(V)$. Hence if $V$ has a lonely time in $(0,1)$, then $T(V)\le\tfrac12$.
+\end{lemma}
+
+\begin{proof}
+$\dist{(1-t)v}=\dist{v-tv}=\dist{tv}$ since $v$ is an integer. If $t\in\Lon(V)\cap(0,1)$ then $\min(t,1-t)\in\Lon(V)\cap(0,\tfrac12]$.
+\end{proof}
+
+The bound $T(V)\le\frac12$ is Theorem~8 of \cite{BNV22}.
+
+%=====================================================================
+\section{Removing speed 2}
+
+\begin{lemma}[Gap Lemma]\label{lem:gap}
+Let $n\ge3$ and $1/n\le t\le\tfrac12$. If every $i\in\Sp$ is lonely at $t$, then $t$ is a multiple of $1/n$ or $t>\tfrac12-\tfrac1{2n}$.
+\end{lemma}
+
+\begin{proof}
+Let $P_i$ be the fractional part of $it$, for $i=0,1,\dots,n-1$; these are $n$ points of the circle $[0,1)$ with its ends identified, and the circular distance between $P_i$ and $P_j$ is exactly $\dist{(i-j)t}$.
+
+\emph{Step 1: distances.} If $i\neq j$ and $|i-j|\neq2$, then $|i-j|\in\{1,3,4,\dots,n-1\}=\Sp$, so $\dist{(i-j)t}=\dist{|i-j|t}\ge1/n$ by hypothesis. In particular no two points with $|i-j|\ne2$ coincide.
+
+\emph{Step 2: the circular order.} List the $n$ points (with multiplicity) in increasing order of their values in $[0,1)$ as $Q_1\le Q_2\le\dots\le Q_n$. This order need not agree with the order of the indices. The $n$ arcs between circular neighbours, $Q_2-Q_1,\dots,Q_n-Q_{n-1}$ and $1-(Q_n-Q_1)$, are non-negative and sum to $1$. Each arc joins two points $P_i,P_j$ that are neighbours in this order, and its length is at least their circular distance $\dist{(i-j)t}$.
+
+\emph{Step 3: all arcs long.} If every arc has length at least $1/n$, then since $n$ arcs sum to $1$, every arc has length exactly $1/n$. The points are then $Q_1,Q_1+\tfrac1n,\dots,Q_1+\tfrac{n-1}n$; as $P_0=0$ is one of them, they are $0,\tfrac1n,\dots,\tfrac{n-1}n$, and $t=P_1$ is a multiple of $1/n$.
+
+\emph{Step 4: a short arc.} Otherwise some arc between neighbours $P_i,P_j$ has length below $1/n$. By Step~2, $\dist{(i-j)t}<1/n$, and by Step~1 this forces $|i-j|=2$. Hence $\dist{2t}<1/n$.
+
+\emph{Step 5.} For $1/n\le t\le\tfrac12$ we have $2t\in[\tfrac2n,1]$, so $\dist{2t}=\min(2t,1-2t)$; since $2t\ge\tfrac2n>\tfrac1n$, the inequality $\dist{2t}<\tfrac1n$ means $1-2t<\tfrac1n$, that is $t>\tfrac12-\tfrac1{2n}$.
+\end{proof}
+
+\begin{remark}
+Zhang~\cite[Corollary~2.8]{Zha26} determines exactly the set of times at which every speed of $\Sp$ is strictly farther than $1/n$ from $0$: two intervals symmetric about $\tfrac12$ beginning at $\tfrac12-E(n)$. This implies Lemma~\ref{lem:gap} apart from equality cases, and Lemma~\ref{lem:near}. Zhang studies tight instances, not first lonely times.
+\end{remark}
+
+\begin{lemma}[Near one half]\label{lem:near}
+Let $n\ge5$ and $t=\tfrac12-\varepsilon$ with $0\le\varepsilon<\tfrac1{2n}$. Every speed of $\Sp$ is lonely at $t$ if and only if $\tfrac1{4n}\le\varepsilon\le E(n)$.
+\end{lemma}
+
+\begin{proof}
+For an even speed $2l\le n-1$: $2l\,t=l-2l\varepsilon$ and $0\le2l\varepsilon<\tfrac{n-1}{2n}<\tfrac12$, so $\dist{2lt}=2l\varepsilon$; this is at least $1/n$ iff $\varepsilon\ge\tfrac1{2ln}$, and the binding case is the smallest even speed of $\Sp$, which is $4$ ($n\ge5$). For an odd speed $i$: $it=\tfrac{i-1}2+\bigl(\tfrac12-i\varepsilon\bigr)$ with $0\le i\varepsilon<\tfrac12$, so $\dist{it}=\tfrac12-i\varepsilon$, which is at least $1/n$ iff $\varepsilon\le\tfrac{n-2}{2ni}$; the binding case is the largest odd speed of $\Sp$, namely $n-2$ for odd $n$ and $n-1$ for even $n$, giving $E(n)$.
+\end{proof}
+
+\begin{lemma}\label{lem:multiple}
+If $V$ has no multiple of $n$, then $1/n\in\Lon(V)$; so $T(V)\le1/n$. Equivalently, $T(V)>1/n$ forces a multiple of $n$ in $V$.
+\end{lemma}
+
+\begin{proof}
+If $n\nmid v$, then $v/n$ is not an integer and lies at distance at least $1/n$ from every integer.
+\end{proof}
+This observation is standard \cite[\S7.1]{PS25}, \cite[Lemma~2.1]{Zha26}.
+
+\begin{theorem}[Best replacement of speed $2$]\label{thm:replace2}
+Let $n\ge5$ and $w\ge1$ with $w\notin\Sp$, and $V_w=\Sp\cup\{w\}$.
+\begin{enumerate}
+\item If $n\nmid w$, then $T(V_w)\le\tfrac1n<F(n)$.
+\item If $n$ is odd and $w=nc$, then $T(V_w)=\tfrac12-\tfrac1{2n}+\tfrac1{n^2c}$.
+\item If $n$ is even and $w=nc$, then $T(V_w)=\tfrac12-E(n)+\tfrac1{n^2c}$ when $(n-1)\mid c$, and $T(V_w)=\tfrac12-E(n)$ otherwise.
+\end{enumerate}
+Consequently $\max_w T(V_w)=F(n)$, attained only at $w=n$ for odd $n$ and only at $w=n(n-1)$ for even $n$.
+\end{theorem}
+
+\begin{proof}
+(1) is Lemma~\ref{lem:multiple}, and $\tfrac1n<\tfrac12-\tfrac1{2n}<F(n)$ for $n\ge3$.
+
+Let $w=nc$. We locate the smallest lonely time of $V_w$ in $(0,\tfrac12]$.
+(a) Times $t<\tfrac1n$ are excluded, since speed $1$ has $\dist t=t<\tfrac1n$.
+(b) Multiples $t=\tfrac jn$ are excluded, since $w\cdot\tfrac jn=cj\in\mathbb Z$.
+(c) Any other lonely time $t\in[\tfrac1n,\tfrac12]$ satisfies $t>\tfrac12-\tfrac1{2n}$ by Lemma~\ref{lem:gap}; write $t=\tfrac12-\varepsilon$ with $0\le\varepsilon<\tfrac1{2n}$. By Lemma~\ref{lem:near}, $S'$ is lonely at $t$ iff $\varepsilon\in[\tfrac1{4n},E(n)]$.
+So the lonely times of $V_w$ in $(0,\tfrac12]$ are exactly the $t=\tfrac12-\varepsilon$ with $\varepsilon\in[\tfrac1{4n},E(n)]$ at which $w$ is lonely, and $T(V_w)=\tfrac12-\varepsilon^*$ where $\varepsilon^*$ is the largest such $\varepsilon$ (it exists because the set is closed, Lemma~\ref{lem:windows}, and we show it is non-empty).
+
+\emph{(2) Odd $n$.} Here $E(n)=\tfrac1{2n}$, and $\varepsilon=\tfrac1{2n}$ gives $t=\tfrac{n-1}{2n}$, a multiple of $\tfrac1n$, excluded by (b). Write $\varepsilon=\tfrac1{2n}-\delta$ with $\delta>0$. Then
+\[
+wt=\frac{nc}{2}-nc\varepsilon=\frac{c(n-1)}{2}+nc\,\delta,\qquad \frac{c(n-1)}2\in\mathbb Z\ (n\text{ odd}),
+\]
+so $\dist{wt}=\dist{nc\delta}$. For $0<\delta<\tfrac1{n^2c}$ we have $0<nc\delta<\tfrac1n$, so $w$ is non-lonely; at $\delta=\tfrac1{n^2c}$, $\dist{nc\delta}=\tfrac1n$ and $w$ is lonely. Hence no admissible $\varepsilon$ exceeds $\varepsilon^*=\tfrac1{2n}-\tfrac1{n^2c}$, and $\varepsilon^*$ is admissible because $\varepsilon^*\ge\tfrac1{4n}\iff nc\ge4$. Thus $T(V_w)=\tfrac12-\tfrac1{2n}+\tfrac1{n^2c}$, which is strictly decreasing in $c$; its maximum over $c\ge1$ is at $c=1$ only, where it equals $\tfrac12-\tfrac{n-2}{2n^2}=F(n)$.
+
+\emph{(3) Even $n$.} Now $w$ is even and $\tfrac w2=\tfrac{nc}2\in\mathbb Z$, so $wt=\tfrac{nc}2-nc\varepsilon$ and $\dist{wt}=\dist{nc\varepsilon}$. The admissible set is $[\tfrac1{4n},E(n)]$ minus the windows $\{\varepsilon:\dist{nc\varepsilon}<\tfrac1n\}$. At the right end,
+\[
+nc\,E(n)=\frac{c(n-2)}{2(n-1)} .
+\]
+Write $c(n-2)=2(n-1)p+r$ with $p$ the integer nearest to $nc\,E(n)$, so $\dist{nc\,E(n)}=\tfrac{|r|}{2(n-1)}$ with $r$ an integer.
+\begin{itemize}
+\item If $\tfrac{|r|}{2(n-1)}\ge\tfrac1n$, then $\varepsilon=E(n)$ is admissible, so $\varepsilon^*=E(n)$ and $T(V_w)=\tfrac12-E(n)$.
+\item Otherwise $|r|<\tfrac{2(n-1)}n<2$, so $r\in\{-1,0,1\}$. Both $c(n-2)$ and $2(n-1)p$ are even ($n$ even), so $r$ is even and $r=0$: $nc\,E(n)=p$ exactly. Since $\gcd(n-2,2(n-1))=\gcd(n-2,2)=2$, the equation $c(n-2)\equiv0\pmod{2(n-1)}$ is equivalent to $c\cdot\tfrac{n-2}2\equiv0\pmod{n-1}$ with $\gcd(\tfrac{n-2}2,n-1)=1$, i.e.\ $(n-1)\mid c$. In this case the window around $p$ is $\varepsilon\in\bigl(E(n)-\tfrac1{n^2c},E(n)+\tfrac1{n^2c}\bigr)$, so every $\varepsilon\in(E(n)-\tfrac1{n^2c},E(n)]$ is excluded, while $\varepsilon^*=E(n)-\tfrac1{n^2c}$ has $\dist{nc\varepsilon^*}=\tfrac1n$ and is admissible provided $\varepsilon^*\ge\tfrac1{4n}$. For $c\ge n-1$ this follows from $E(n)-\tfrac1{n^2(n-1)}-\tfrac1{4n}=\tfrac{(n-4)(n+1)}{4n^2(n-1)}\ge0$. So $T(V_w)=\tfrac12-E(n)+\tfrac1{n^2c}$.
+\end{itemize}
+Since $(n-1)\mid c$ forces $c\ge n-1$, the largest value is $\tfrac12-E(n)+\tfrac1{n^2(n-1)}=F(n)$, attained only for $c=n-1$; the other cases give strictly smaller values.
+\end{proof}
+
+For $n=3,4$ direct computation gives $T(\{1,3\})=\tfrac49=F(3)$ and $T(\{1,3,12\})=\tfrac7{16}=F(4)$.
+
+\begin{corollary}\label{cor:lower}
+For every $n\ge3$, $\tau(n)\ge F(n)>\tfrac12-\tfrac1{2n}$; e.g.\ $\tau(19)\ge\tfrac{172}{361}$, $\tau(20)\ge\tfrac{3621}{7600}$. Also $\tau(n)\le\tfrac12$ (Lemma~\ref{lem:sym}).
+\end{corollary}
+
+\begin{proof}
+The sets $V_n$ ($n$ odd) and $V_{n(n-1)}$ ($n$ even) have lonely time $F(n)$. For odd $n$, $\tfrac{n-2}{2n^2}<\tfrac1{2n}$; for even $n$, $\tfrac{n^2/2-n-1}{n^2(n-1)}<\tfrac{n(n-1)/2}{n^2(n-1)}=\tfrac1{2n}$.
+\end{proof}
+
+%=====================================================================
+\section{Even speeds}
+
+\begin{theorem}\label{thm:even}
+Let $V$ have a lonely time in $(0,1)$ and contain an even speed $e$. Then $T(V)\le\tfrac12-\tfrac1{ne}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Exclusion.} If $|t-\tfrac12|<\tfrac1{ne}$, write $t=\tfrac12-\delta$; then $et=\tfrac e2-e\delta$ with $\tfrac e2\in\mathbb Z$, so $\dist{et}\le e|\delta|<\tfrac1n$ and $t\notin\Lon(V)$. Thus $\Lon(V)$ misses $N=(\tfrac12-\tfrac1{ne},\tfrac12+\tfrac1{ne})$.
+\emph{Symmetry.} Since $V$ has a lonely time in $(0,1)$, Lemma~\ref{lem:sym} gives one, $t_0$, in $(0,\tfrac12]$.
+\emph{Conclusion.} $t_0\notin N$ and $t_0\le\tfrac12$, so $t_0\le\tfrac12-\tfrac1{ne}$, and $T(V)\le t_0$.
+\end{proof}
+
+\begin{corollary}\label{cor:two}
+A set that contains speed $2$ and has a lonely time satisfies $T(V)\le\tfrac12-\tfrac1{2n}<F(n)$.
+\end{corollary}
+
+\begin{corollary}[Necessary conditions]\label{cor:necessary}
+If $V$ has a lonely time and $T(V)>F(n)$, then $V$ contains a multiple of $n$, does not contain $2$, and every even speed $e\in V$ satisfies $e>\bigl(n(\tfrac12-F(n))\bigr)^{-1}$.
+\end{corollary}
+
+\begin{proof}
+Lemma~\ref{lem:multiple}, Corollary~\ref{cor:two} and Theorem~\ref{thm:even}.
+\end{proof}
+
+%=====================================================================
+\section{Reduction of sets near the standard set to a finite check}\label{sec:reduction}
+
+\begin{lemma}[General Gap Lemma]\label{lem:gengap}
+Let $R\subseteq\{1,\dots,n-1\}$ and $C=\{1,\dots,n-1\}\setminus R$. If $1/n\le t\le\tfrac12$ and every speed of $C$ is lonely at $t$, then $t$ is a multiple of $1/n$, or $\dist{rt}<\tfrac1n$ for some $r\in R$.
+\end{lemma}
+
+\begin{proof}
+Use the points $P_0,\dots,P_{n-1}$ and the circular order of the proof of Lemma~\ref{lem:gap}; that argument never uses the order of the indices. If every arc has length at least $\tfrac1n$, Step~3 shows $t\in\tfrac1n\mathbb Z$. Otherwise an arc between neighbours $P_i,P_j$ is shorter than $\tfrac1n$, so $\dist{|i-j|\,t}<\tfrac1n$ with $1\le|i-j|\le n-1$; as every element of $C$ is lonely at $t$, $|i-j|\notin C$, i.e.\ $r=|i-j|\in R$.
+\end{proof}
+
+\begin{lemma}[Covering bound]\label{lem:cover}
+Let $I$ be an interval of length $\ell$ and $v\ge1$. The non-lonely times of $v$ in $I$ have total length at most $\tfrac2n\bigl(\ell+\tfrac1v\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Under $t\mapsto vt$ the set becomes $J\cap\bigcup_m(m-\tfrac1n,m+\tfrac1n)$ with $J=vI$ an interval of length $v\ell$, and lengths scale by $v$. Write $v\ell=q+s$ with $q\in\mathbb Z_{\ge0}$ and $0\le s<1$, and split $J$ into $q$ intervals of length $1$ and one of length $s$. The function $\mathbf 1[\dist x<\tfrac1n]$ has period $1$ and integral $\tfrac2n$ over each period, so each unit piece contributes exactly $\tfrac2n$, and the last piece contributes at most $\min(s,\tfrac2n)\le\tfrac2n$. The total is at most $\tfrac2n(q+1)\le\tfrac2n(v\ell+1)$; dividing by $v$ gives the claim.
+\end{proof}
+
+\begin{lemma}[One window]\label{lem:onewindow}
+If speed $v$ is non-lonely at every point of a closed interval $[p,q]$ with $q>p$, then $[p,q]\subseteq W_{v,m}$ for one $m$, and so $v\,n\,(q-p)<2$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:windows} the non-lonely set of $v$ is a disjoint union of open intervals; a connected set inside it lies in one of them, whose length is $\tfrac2{nv}$, and a closed interval inside an open interval is strictly shorter.
+\end{proof}
+
+\begin{proposition}[Finite reduction]\label{prop:reduction}
+Let $r\in\{2,3\}$, $n>2r$, and let $V=C\cup\{a_1<\dots<a_r\}$ with $C=\{1,\dots,k\}\setminus R$, $2\in R$, $|R|=r$, $a_1>k$. Suppose $\Lon(V)\cap(0,F(n)]=\emptyset$. Let $J_0$ be any closed interval of positive length $L_0$ inside $\Lon(C)\cap(0,F(n)]$. Then:
+\begin{enumerate}
+\item $a_1\le\frac{2r}{L_0(n-2r)}$.
+\item For $r=2$: if $J_1$ is a closed interval of length $L_1>0$ inside $\Lon(C\cup\{a_1\})\cap(0,F(n)]$, then $a_2\,n\,L_1<2$.
+\item For $r=3$: if $J_1$ is as in (2), then $a_2\le\frac4{L_1(n-4)}$; and if $J_2$ is a closed interval of length $L_2>0$ inside $\Lon(C\cup\{a_1,a_2\})\cap(0,F(n)]$, then $a_3\,n\,L_2<2$.
+\end{enumerate}
+Moreover, for $2\in R$ such a $J_0$ exists: $I_0=[\tfrac12-E(n),F(n)]$ lies in $\Lon(C)$ (since $C\subseteq\Sp$, Lemma~\ref{lem:near}) and has length $\ell=\tfrac1{n^2}$ ($n$ odd) or $\tfrac1{n^2(n-1)}$ ($n$ even).
+\end{proposition}
+
+\begin{proof}
+Every $t\in J_0$ is a lonely time of $C$ but not of $V$, so some $a_i$ is non-lonely at $t$: $J_0\subseteq\bigcup_i\{t:a_i\text{ non-lonely}\}$. By Lemma~\ref{lem:cover} and $a_i\ge a_1$,
+\[
+L_0\le\sum_{i=1}^r\frac2n\Bigl(L_0+\frac1{a_i}\Bigr)\le\frac{2r}n\Bigl(L_0+\frac1{a_1}\Bigr),
+\]
+so $L_0(n-2r)\le\tfrac{2r}{a_1}$, which is (1) since $n>2r$. In (2), $J_1$ consists of lonely times of $C\cup\{a_1\}$, so $a_2$ is non-lonely on all of $J_1$, and Lemma~\ref{lem:onewindow} applies. In (3), $J_1$ must be covered by $a_2<a_3$, and the same computation as in (1) with $r=2$ gives $a_2\le\tfrac4{L_1(n-4)}$; then $J_2$ must be covered by $a_3$ alone, and Lemma~\ref{lem:onewindow} applies. The final claim is Lemma~\ref{lem:near} with $\varepsilon\in[\tfrac12-F(n),E(n)]\subseteq[\tfrac1{4n},E(n)]$; the length is $F(n)-\tfrac12+E(n)$, which simplifies as stated.
+\end{proof}
+
+Proposition~\ref{prop:reduction} turns each case into a finite check: for each removed set $R\ni2$ and each $a_1$ up to the integer part of bound (1), an interval $J_1$ gives an explicit bound on $a_2$, and so on. An added speed above its bound cannot cover the corresponding interval, so it leaves a lonely time of $V$ in $(0,F(n)]$; no unexamined speed can evade the check. Two further reductions complete the case analysis.
+
+\begin{itemize}
+\item If $2\notin R$, then $2\in V$ and Corollary~\ref{cor:two} applies (for sets with a lonely time).
+\item If an added speed lies in $\{1,\dots,k\}$, it is an element of $R$ added back, and $V$ is obtained by fewer changes; these cases are covered by Theorem~\ref{thm:replace2} and, for three changes, by Theorem~\ref{thm:two} at the same $n$.
+\end{itemize}
+
+\begin{theorem}[Two changes; computer-assisted]\label{thm:two}
+Let $9\le n\le57$ and let $V$ be obtained from the standard set by two changes. If $2\notin V$, then $V$ has a lonely time in $(0,F(n)]$. If $2\in V$ and $V$ has a lonely time, then $T(V)<F(n)$. For $n=7$, the only two-change set without a lonely time in $(0,F(7)]$ is $(1,3,4,5,7,18)$, with $T=\tfrac{19}{42}$; for $n=8$ the only ones are $(1,3,4,5,7,18,40)$ and $(1,3,4,5,7,18,80)$, with $T=\tfrac{29}{64}$ and $\tfrac{289}{640}$.
+\end{theorem}
+
+\begin{theorem}[Three changes; computer-assisted]\label{thm:three}
+Let $10\le n\le30$ and let $V$ be obtained by three changes. If $2\notin V$, then $V$ has a lonely time in $(0,F(n)]$; if $2\in V$, Corollary~\ref{cor:two} applies. For $n=8$ the only three-change set without a lonely time in $(0,F(8)]$ is $(1,5,6,7,8,11,13)$, with $T=\tfrac{49}{104}$; for $n=9$ the only ones are $(1,5,6,7,8,11,13,54)$ and $(1,3,5,7,8,11,13,18)$, both with $T=\tfrac{55}{117}$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:two} and~\ref{thm:three}]
+By Proposition~\ref{prop:reduction} and the two reductions above, it suffices to check, for each removed set $R\ni2$:
+for each $a_1$ with $k<a_1\le\lfloor 2r/(L_0(n-2r))\rfloor$, where $J_0$ is the longest component of $\Lon(C)\cap(0,F(n)]$, and (for $r=3$) for each $a_2$ with $a_1<a_2\le\lfloor4/(L_1(n-4))\rfloor$, that every last added speed $s$ with $s\,n\,L<2$ (where $L$ is the length of the interval $J_1$ or $J_2$ in use) leaves a lonely time of $V$ in $(0,F(n)]$. If $s$ does not cover the interval, the interval contains a lonely time of $s$, which is a lonely time of $V$. If $s$ covers it, a \emph{witness}, an explicit $x\in(0,F(n)]$ with $x\in\Lon(V)$, is required. The certificates of Appendix~\ref{app:cert} list $J_0$, every $J_1$ and $J_2$ with exact rational endpoints, and every witness; the independent checker verifies each of them by exact arithmetic. In the cases $n=7,8$ (two changes) and $n=8,9$ (three changes), the checker finds no witness exactly for the listed sets and computes their first lonely times exactly. Appendix~\ref{app:tables} lists, for every $n$, the numbers of cases and the largest speeds examined. In every case the interval in use had positive length, so no case relied on isolated points.
+\end{proof}
+
+\begin{remark}[Cross-checks]
+Three further programs, written separately, agree with the certificates. A C++ implementation with its own exact rational type and the coarser bound $a_1\le4/(\ell(n-4))$ from $I_0$ confirms Theorem~\ref{thm:two} for $7\le n\le57$, verifying every candidate by computing $T(V)$ exactly. A C implementation confirms Theorem~\ref{thm:three} for $n=8,\dots,13,19,20$. A brute-force program computes $T(V)$ for every three-change set with added speeds at most $260$ at $n=19$ and $n=20$ and finds no set with $T(V)>F(n)$; the bounded search at these $n$ never needed a speed above $162$ ($a_1$), $240$ ($a_2$) or $179$ ($a_3$), all below $260$.
+\end{remark}
+
+%=====================================================================
+\section{Searches beyond three changes}\label{sec:search}
+
+The searches below are \emph{evidence only}: they use speed caps and prove nothing about sets outside them. Exact first lonely times were computed by the jump method of Appendix~\ref{app:alg} (Proposition~\ref{prop:jump}).
+
+\begin{center}
+\begin{tabular}{@{}llcl@{}}
+\toprule
+$n$ & slowest set found & changes & $T$\\
+\midrule
+3--5 & $\Sp\cup\{n\}$ or $\Sp\cup\{n(n-1)\}$ & 1 & $F(n)$\\
+6 & $(1,5,6,7,8)$ & 3 & $\tfrac{19}{42}\approx0.452$\\
+7 & $(1,3,4,5,7,18)$ & 2 & $\tfrac{19}{42}\approx0.452$\\
+8 & $(1,5,6,7,8,11,13)$ & 3 & $\tfrac{49}{104}\approx0.471$\\
+9 & $(1,5,6,7,8,11,13,54)$, $(1,3,5,7,8,11,13,18)$ & 3 & $\tfrac{55}{117}\approx0.470$\\
+10--21 & $\Sp\cup\{n\}$ or $\Sp\cup\{n(n-1)\}$ & 1 & $F(n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Search scope: four changes for $n\le15$, five for $n\le11$, six for $n\le10$, seven for $n\le9$ (added speeds at most $2n(n-1)$; for six and seven changes only sets without speed $2$, by Corollary~\ref{cor:two}); eight changes for $n=9$ (at most $2n(n-1)$) and eight and nine changes for $n=10$ (at most $n(n-1)$). The best set found with four or more changes was always at least $0.03$ below $F(n)$.
+
+%=====================================================================
+\section{The conjecture}
+
+\begin{conjecture}\label{conj:main}
+For every $n\ge10$, $\tau(n)=F(n)$.
+\end{conjecture}
+
+\emph{Status.} Proved for every $n$: the lower bound $\tau(n)\ge F(n)$, and the bound for sets containing speed $2$. Proved for finitely many $n$: no set within two changes ($9\le n\le57$) or three changes ($10\le n\le30$) of the standard set exceeds $F(n)$. Evidence only: the capped searches of Section~\ref{sec:search}. The conjecture fails for $n=6,7,8,9$. For $19$ and $20$ runners it predicts $\tau(19)=\tfrac{172}{361}$ and $\tau(20)=\tfrac{3621}{7600}$.
+
+\subsection{Forced intervals next to multiples of $1/n$}
+
+\begin{lemma}\label{lem:rn}
+Let $1\le r\le n-1$ with $\gcd(r,n)=1$, and let $i_r\in\{1,\dots,n-1\}$ be the unique solution of $i_r\,r\equiv-1\pmod n$. Every $i\in\{1,\dots,n-1\}\setminus\{i_r\}$ is lonely at every $t\in\bigl[\tfrac rn,\tfrac rn+\tfrac1{n(n-1)}\bigr]$, The speed $i_r$ is lonely at $t=\tfrac rn$ itself, where its distance from $0$ is exactly $\tfrac1n$, and non-lonely at every $t$ in the open interval $\bigl(\tfrac rn,\tfrac rn+\tfrac2{n\,i_r}\bigr)$; it is at $0$ when $t=\tfrac rn+\tfrac1{n\,i_r}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Why $\gcd(r,n)=1$ matters.} Multiplication by $r$ permutes the residues modulo $n$, so for $1\le i\le n-1$ the residue $s_i\equiv ir\pmod n$, $0\le s_i<n$, is never $0$, and exactly one $i$ (namely $i_r$) has $s_i=n-1$. At $t=\tfrac rn+\delta$ with $0\le\delta\le\tfrac1{n(n-1)}$, runner $i$ is at $\tfrac{s_i}n+i\delta$ modulo $1$, and $0\le i\delta\le\tfrac{n-1}{n(n-1)}=\tfrac1n$. If $1\le s_i\le n-2$, this position lies in $[\tfrac1n,\tfrac{n-1}n]$, so $i$ is lonely. For $i=i_r$ and $0\le\delta\le\tfrac2{n i_r}$, the position is $1-\tfrac1n+i_r\delta\in\bigl[1-\tfrac1n,1+\tfrac1n\bigr]$, so its nearest integer is $1$ (as $\tfrac1n<\tfrac12$) and its distance from it is $\bigl|i_r\delta-\tfrac1n\bigr|$. At $\delta=0$ this distance equals $\tfrac1n$, so $i_r$ is lonely at $\tfrac rn$ (Definition~\ref{def:main} counts equality as lonely). For $0<\delta<\tfrac2{n i_r}$ it is strictly less than $\tfrac1n$, so $i_r$ is non-lonely; it is $0$ at $\delta=\tfrac1{n i_r}$ and returns to $\tfrac1n$ at $\delta=\tfrac2{n i_r}$.
+\end{proof}
+
+\emph{Use.} If $i_r$ is removed from the standard set, the remaining speeds are lonely on the whole interval $[\tfrac rn,\tfrac rn+\tfrac1{n(n-1)}]$, which the added speeds must then cover. Removing speed $2$ gives $I_0$ this way (at $r=\tfrac{n-1}2$ for odd $n$); removing a speed $j$ coprime to $n$ gives a second forced interval at $r\equiv-j^{-1}\pmod n$. Covering two forced intervals by the speeds $n$ and $u$ imposes congruence conditions on $u$ modulo $n$ and $n^2$.
+
+These two intervals alone do not decide the two-change case: for each odd $n$ from $7$ to $39$ there are pairs $(j,u)$ for which $n$ and $u$ cover both. In the families examined, the remaining lonely time lies inside a window around a fraction $q/j$ and follows an exact formula; for instance, for $j=4$ and $u=n+4$ it is $\bigl(\tfrac{n+3}4n+1\bigr)/\bigl(n(n+4)\bigr)$ for $n\equiv1\pmod4$, $n\ge13$, and $\bigl(\tfrac{n-3}4n+1\bigr)/\bigl(n(n-2)\bigr)$ for $n\equiv3\pmod4$. A proof of Theorem~\ref{thm:two} for all $n$ would need such certificates uniformly in $j$, together with the cases $w=nc$, $c\ge2$, and even $n$.
+
+\subsection{Why the parity of $n$ matters}
+Lemma~\ref{lem:multiple} forces a multiple of $n$ into any set with $T(V)>\tfrac1n$. For odd $n$, the speed $n$ is odd and sits at the half-way point at $t=\tfrac12$, far from $0$; the limit then comes from the multiple $\tfrac{n-1}{2n}$ of $\tfrac1n$, just below $\tfrac12$, and $F(n)$ is the first time after it at which speed $n$ is $\tfrac1n$ away. For even $n$, every multiple of $n$ is even, so by Theorem~\ref{thm:even} it is near $0$ on a neighbourhood of $\tfrac12$; the best one can do is to place the edge of one of its windows exactly at the end $\tfrac12-E(n)$ of the lonely interval of $\Sp$, and the proof of Theorem~\ref{thm:replace2} shows that this alignment happens exactly when $(n-1)\mid c$. Whether these arithmetic constraints extend to a structural theorem for arbitrary sets, for example a bound on how many small speeds may be absent when $T(V)>F(n)$, is open; Corollary~\ref{cor:necessary} lists the necessary conditions proved so far.
+
+\subsection*{Code and data}
+All programs, certificates and logs, and the Lean formalization described below, are available at
+\url{https://github.com/Soyan456/lonely-runner-project-v1} (Appendix~\ref{app:cert} describes the certificates).
+
+\subsection*{Formal verification}
+Lemma~\ref{lem:sym}, Lemma~\ref{lem:gap}, Lemma~\ref{lem:multiple}, Theorem~\ref{thm:replace2}, Corollary~\ref{cor:lower}, Theorem~\ref{thm:even} and Corollary~\ref{cor:two} have been formally verified in Lean~4 with Mathlib (Lean \texttt{v4.37.0-rc2}, Mathlib commit \texttt{9f5e3ee2}). Theorem~\ref{thm:replace2} is verified in full for $n\ge5$: the first lonely time of $\Sp\cup\{n\}$ ($n$ odd) and of $\Sp\cup\{n(n-1)\}$ ($n$ even) is exactly $F(n)$, and every other replacement of speed $2$ has a lonely time strictly below $F(n)$; the exact value of $T(\Sp\cup\{nc\})$ for every $c$ is not formalized. Each formalized result depends only on Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), and no proof is left incomplete. The computer-assisted Theorems~\ref{thm:two} and~\ref{thm:three}, the reduction behind them (Section~\ref{sec:reduction}) and Lemma~\ref{lem:rn} are not formalized; Theorems~\ref{thm:two} and~\ref{thm:three} are checked by the certificates of Appendix~\ref{app:cert}.
+
+\subsection*{Acknowledgments}
+% TODO: edit to the venue's disclosure policy
+Computations were carried out with the assistance of Claude Opus 5.5 for a second verification of our datasets and Lean 4 code; all statements and proofs were reviewed by the author.
+%=====================================================================
+\appendix
+\section{Algorithms and their correctness}\label{app:alg}
+
+All programs use exact rational arithmetic: Python's \texttt{fractions.Fraction} (generator and checker), and in C/C++ pairs of 64-bit integers reduced by gcd with 128-bit products and explicit overflow checks. No floating-point number enters any decision. Loneliness is tested as $n\cdot\dist{tv}\ge1$ and non-loneliness as $n\cdot\dist{tv}<1$, so the equality case $\dist{tv}=\tfrac1n$ counts as lonely, as in Definition~\ref{def:main}.
+
+\subsection{Lonely sets}
+\begin{proposition}\label{prop:lonelyset}
+Let $V$ be finite and $[\alpha,\beta]$ an interval. Let $B$ be the set consisting of $\alpha$, $\beta$ and all points $(m\pm\tfrac1n)/v$ in $[\alpha,\beta]$, $v\in V$, $m\in\mathbb Z$, sorted as $b_0<\dots<b_N$. Then the loneliness of every $v\in V$, hence membership in $\Lon(V)$, is constant on each open interval $(b_{i-1},b_i)$. Consequently $\Lon(V)\cap[\alpha,\beta]$ is the union of the closed intervals $[b_{i-1},b_i]$ whose midpoint is lonely, together with the points $b_i$ that are lonely; this is how it is computed.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:windows} the loneliness of $v$ changes only at endpoints of windows, which are in $B$. If the midpoint of $(b_{i-1},b_i)$ is lonely, the whole open interval is, and so is its closure, since $\Lon(V)$ is closed. An isolated lonely point can occur only at a point of $B$.
+\end{proof}
+
+\subsection{Removing the windows of one speed}
+To pass from $\Lon(C)$ to $\Lon(C\cup\{a\})$ the generator removes from each closed interval $[p,q]$ the windows $W_{a,m}$ for $m=\lfloor ap\rfloor-1,\dots,\lfloor aq\rfloor+1$.
+\begin{proposition}\label{prop:subtract}
+These windows include every window meeting $[p,q]$; removing an open window $(x,y)$ from a closed interval $[u,v]$ leaves $[u,x]$ (if $u\le x$) and $[y,v]$ (if $y\le v$), both closed. Hence the result is exactly $[p,q]\cap\Lon(\{a\})$, as a finite union of closed intervals.
+\end{proposition}
+
+\begin{proof}
+$W_{a,m}$ meets $[p,q]$ iff $\tfrac{m-1/n}a<q$ and $\tfrac{m+1/n}a>p$, i.e.\ $ap-\tfrac1n<m<aq+\tfrac1n$, which implies $\lfloor ap\rfloor-1\le m\le\lfloor aq\rfloor+1$. The endpoints $x,y$ of an open window are lonely for $a$ (distance exactly $\tfrac1n$), so they are kept. Windows of one speed are disjoint (Lemma~\ref{lem:windows}); windows of different speeds may overlap or touch, which is harmless because they are removed one speed at a time and each removal is exact.
+\end{proof}
+
+\subsection{Covering and witnesses}
+Speed $s$ covers $[p,q]$ (is non-lonely on all of it) iff $s[p,q]\subseteq(m-\tfrac1n,m+\tfrac1n)$ for some integer $m$ (Lemma~\ref{lem:onewindow}); the programs test the candidates $m$ near $sp$. To find a lonely point of $s$ in a closed interval $[p,q]$: if $p$ is lonely for $s$, take $p$; otherwise $p\in W_{s,m}$ with $m$ the nearest integer to $sp$, every point of $[p,(m+\tfrac1n)/s)$ is non-lonely, and $(m+\tfrac1n)/s$ is lonely; take it if it is at most $q$.
+
+\subsection{The jump method}
+\begin{proposition}\label{prop:jump}
+Let $V$ be finite. Start with $t_0=0$. Given $t_i$, if every $v\in V$ is lonely at $t_i$, stop and return $t_i$. Otherwise pick any $v$ non-lonely at $t_i$, let $m$ be the integer nearest to $t_iv$, and set $t_{i+1}=(m+\tfrac1n)/v=(nm+1)/(nv)$. Stop and report ``no lonely time'' if $t_{i+1}>\tfrac12$. Then:
+\begin{enumerate}
+\item[(A)] no lonely time of $V$ lies in $[0,t_i)$, for every $i$;
+\item[(B)] $t_{i+1}$ is the first time $\ge t_i$ at which $v$ is lonely;
+\item[(C)] the process stops after finitely many steps;
+\item[(D)] it returns $T(V)$ if $V$ has a lonely time in $(0,1)$, and reports ``no lonely time'' otherwise;
+\item[(E)] the formula for $t_{i+1}$ is the right end of the window containing $t_i$: $m=\lfloor t_iv\rfloor$ if the fractional part of $t_iv$ is below $\tfrac1n$, and $m=\lfloor t_iv\rfloor+1$ if it is above $1-\tfrac1n$; these are the two cases of a non-lonely $v$, never interchangeable.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(E) $v$ is non-lonely at $t_i$ iff $t_iv$ lies within $\tfrac1n$ of an integer $m$, which is then the nearest integer, so $t_i\in W_{v,m}$; $m=\lfloor t_iv\rfloor$ or $\lfloor t_iv\rfloor+1$ according to which side of $m$ it lies on. (B) All points of $[t_i,(m+\tfrac1n)/v)$ lie in $W_{v,m}$, so $v$ is non-lonely there, and at $(m+\tfrac1n)/v$ it is lonely. (A) holds for $t_0=0$ vacuously, and if it holds for $t_i$ then by (B) no time in $[t_i,t_{i+1})$ is lonely for $v$, hence for $V$. (C) Each $t_{i+1}$ lies in the finite set $\{(nm+1)/(nv):v\in V,\ 0\le nm+1\le nv\}$ of points in $[0,1]$, and $t_{i+1}>t_i$ since $t_i\in W_{v,m}$ lies left of its right end; so no point repeats. (D) If the process returns $t_i$, then $t_i$ is lonely and by (A) it is the least lonely time, and $t_i>0$ since $0$ is never lonely. If it stops with $t_{i+1}>\tfrac12$, by (A) there is no lonely time in $[0,\tfrac12]$, and by Lemma~\ref{lem:sym} none in $(0,1)$.
+\end{proof}
+
+\subsection{Boundary cases}
+\begin{itemize}
+\item \emph{Distance exactly $\tfrac1n$} counts as lonely everywhere (exact test $n\dist{tv}\ge1$); window endpoints are kept by Proposition~\ref{prop:subtract}.
+\item \emph{$t=\tfrac1n$, $t=\tfrac12$, $t=F(n)$} are ordinary rational points; all intervals are taken inside $(0,F(n)]$, closed at $F(n)$, so a lonely time equal to $F(n)$ counts as ``at most $F(n)$''.
+\item \emph{Touching windows} of different speeds are removed one at a time (Proposition~\ref{prop:subtract}); no interval is lost or gained.
+\item \emph{Isolated lonely points} are kept in the lonely sets but never used for a bound: the generator aborts if the longest interval in use has length $0$, and the checker requires $p<q$ for every interval it is given. This never happened.
+\item \emph{Speeds at their bound.} Bounds (1) and (3) of Proposition~\ref{prop:reduction} are non-strict and every integer up to the integer part is examined; for the last speed, every $s$ with $s\,n\,L<2$ is examined, matching the strict inequality of Lemma~\ref{lem:onewindow}.
+\end{itemize}
+
+%=====================================================================
+\section{Certificates}\label{app:cert}
+
+For each $n$ and number of changes $r$, the generator writes a text file with exact rational numbers $p/q$:
+\begin{itemize}
+\item \texttt{J} $R$ $p_0$ $q_0$: the interval $J_0$ used for the removed set $\{2\}\cup R$;
+\item \texttt{A} $R$ $a_1$ $p_1$ $q_1$: the interval $J_1$ for this $a_1$;
+\item \texttt{B} $R$ $a_1$ $a_2$ $p_2$ $q_2$ (three changes): the interval $J_2$;
+\item \texttt{W} $R$ \dots{} $s$ $x$: a witness $x\in(0,F(n)]$ that is a lonely time of the full set, for a last speed $s$ that covers its interval;
+\item \texttt{X} $R$ \dots{} $s$ $T$: an exception, with its exact first lonely time.
+\end{itemize}
+With option \texttt{--full} the generator also lists every connected component of each lonely set.
+
+The checker (\texttt{verify.py}) shares no code with the generator. It recomputes $F(n)$ from its formula; requires a \texttt{J} line for every removed set containing $2$; checks that each given interval has positive length, lies in $(0,F(n)]$, and is lonely for every relevant speed (by checking that $v[p,q]$ lies in one arc $[m+\tfrac1n,m+1-\tfrac1n]$); recomputes every bound of Proposition~\ref{prop:reduction} from the lengths; requires an \texttt{A} (and \texttt{B}) line for every speed up to its bound; for each last speed decides exactly whether it covers its interval; and checks every witness by testing every speed at $x$. An \texttt{X} line is accepted only if the checker's own jump computation gives $T>F(n)$. Deleting a witness, widening an interval, removing a line or changing a witness each makes the checker fail, as tested.
+
+All $51$ two-change certificates ($7\le n\le57$) and all $23$ three-change certificates ($8\le n\le30$) pass. Their total size is about $54$ megabytes.
+
+\section{Tables}\label{app:tables}
+
+\noindent For two changes: number of removed sets, number of values $a_1$ examined and the largest, number of last speeds $a_2$ examined and the largest, and number of witnesses needed.
+{\footnotesize
+\begin{longtable}{@{}rlrrrrrr@{}}
+\toprule
+$n$ & $F(n)$ & sets $R$ & $a_1$ cases & max $a_1$ & $a_2$ cases & max $a_2$ & witnesses\\
+\midrule\endhead
+7 & $22/49$ & 5 & 128 & 56 & 64 & 34 & 3 \\
+8 & $201/448$ & 6 & 181 & 70 & 563 & 179 & 37 \\
+9 & $37/81$ & 7 & 207 & 60 & 198 & 43 & 10 \\
+10 & $137/300$ & 8 & 229 & 74 & 627 & 139 & 33 \\
+11 & $56/121$ & 9 & 235 & 62 & 222 & 41 & 4 \\
+12 & $733/1584$ & 10 & 318 & 63 & 714 & 119 & 30 \\
+13 & $79/169$ & 11 & 301 & 69 & 367 & 87 & 13 \\
+14 & $1191/2548$ & 12 & 506 & 147 & 3624 & 363 & 170 \\
+15 & $106/225$ & 13 & 449 & 81 & 633 & 65 & 15 \\
+16 & $603/1280$ & 14 & 480 & 88 & 1035 & 167 & 23 \\
+17 & $137/289$ & 15 & 475 & 83 & 543 & 77 & 5 \\
+18 & $2611/5508$ & 16 & 624 & 100 & 1718 & 191 & 41 \\
+19 & $172/361$ & 17 & 567 & 91 & 792 & 129 & 8 \\
+20 & $3621/7600$ & 18 & 824 & 162 & 4232 & 759 & 120 \\
+21 & $211/441$ & 19 & 775 & 103 & 1314 & 101 & 19 \\
+22 & $1621/3388$ & 20 & 834 & 124 & 2555 & 239 & 49 \\
+23 & $254/529$ & 21 & 797 & 106 & 1226 & 113 & 8 \\
+24 & $6361/13248$ & 22 & 1073 & 148 & 4358 & 559 & 88 \\
+25 & $301/625$ & 23 & 961 & 119 & 1822 & 189 & 13 \\
+26 & $8139/16900$ & 24 & 1285 & 224 & 8066 & 1299 & 153 \\
+27 & $352/729$ & 25 & 1151 & 126 & 2332 & 137 & 21 \\
+28 & $3407/7056$ & 26 & 1266 & 161 & 3942 & 311 & 50 \\
+29 & $407/841$ & 27 & 1203 & 129 & 2172 & 149 & 9 \\
+30 & $12631/26100$ & 28 & 1503 & 173 & 5680 & 335 & 74 \\
+31 & $466/961$ & 29 & 1348 & 137 & 2764 & 321 & 14 \\
+32 & $15393/31744$ & 30 & 1863 & 368 & 19889 & 1983 & 326 \\
+33 & $529/1089$ & 31 & 1648 & 150 & 4195 & 173 & 40 \\
+34 & $6177/12716$ & 32 & 1894 & 197 & 9306 & 839 & 102 \\
+35 & $596/1225$ & 33 & 1824 & 158 & 4752 & 185 & 27 \\
+36 & $22069/45360$ & 34 & 2057 & 209 & 8540 & 407 & 97 \\
+37 & $667/1369$ & 35 & 1869 & 161 & 4398 & 309 & 15 \\
+38 & $26031/53428$ & 36 & 2437 & 346 & 19162 & 2811 & 233 \\
+39 & $742/1521$ & 37 & 2225 & 173 & 6346 & 209 & 46 \\
+40 & $10147/20800$ & 38 & 2423 & 233 & 10356 & 455 & 101 \\
+41 & $821/1681$ & 39 & 2275 & 177 & 5727 & 221 & 13 \\
+42 & $35323/72324$ & 40 & 2724 & 245 & 13566 & 479 & 133 \\
+43 & $904/1849$ & 41 & 2475 & 185 & 6792 & 369 & 18 \\
+44 & $40701/83248$ & 42 & 3233 & 407 & 30518 & 3783 & 273 \\
+45 & $991/2025$ & 43 & 2950 & 197 & 10332 & 245 & 54 \\
+46 & $15533/31740$ & 44 & 3086 & 269 & 14664 & 527 & 119 \\
+47 & $1082/2209$ & 45 & 2941 & 201 & 8595 & 257 & 15 \\
+48 & $53041/108288$ & 46 & 3552 & 281 & 22319 & 1847 & 185 \\
+49 & $1177/2401$ & 47 & 3267 & 212 & 11121 & 429 & 38 \\
+50 & $60051/122500$ & 48 & 4016 & 467 & 38260 & 4899 & 307 \\
+51 & $1276/2601$ & 49 & 3618 & 221 & 12981 & 281 & 77 \\
+52 & $22551/45968$ & 50 & 3872 & 305 & 20467 & 599 & 131 \\
+53 & $1379/2809$ & 51 & 3695 & 224 & 12230 & 293 & 17 \\
+54 & $75871/154548$ & 52 & 4469 & 325 & 30985 & 1399 & 212 \\
+55 & $1486/3025$ & 53 & 4115 & 237 & 15965 & 489 & 86 \\
+56 & $84729/172480$ & 54 & 4848 & 527 & 47862 & 6159 & 370 \\
+57 & $1597/3249$ & 55 & 4459 & 245 & 17929 & 317 & 88 \\
+
+\bottomrule
+\end{longtable}}
+
+\noindent For three changes, with the same columns plus the second speed.
+{\footnotesize
+\begin{longtable}{@{}rlrrrrrrrr@{}}
+\toprule
+$n$ & $F(n)$ & sets $R$ & $a_1$ cases & max $a_1$ & $a_2$ cases & max $a_2$ & $a_3$ cases & max $a_3$ & witnesses\\
+\midrule\endhead
+8 & $201/448$ & 15 & 627 & 96 & 8626 & 128 & 859 & 97 & 37 \\
+9 & $37/81$ & 21 & 908 & 144 & 7555 & 148 & 1279 & 131 & 38 \\
+10 & $137/300$ & 28 & 1001 & 90 & 7062 & 93 & 1649 & 70 & 55 \\
+11 & $56/121$ & 36 & 1253 & 105 & 8938 & 110 & 1599 & 79 & 42 \\
+12 & $733/1584$ & 45 & 1705 & 123 & 14017 & 144 & 4096 & 137 & 129 \\
+13 & $79/169$ & 55 & 1943 & 111 & 14022 & 109 & 3150 & 111 & 90 \\
+14 & $1191/2548$ & 66 & 2540 & 119 & 23420 & 174 & 14859 & 279 & 481 \\
+15 & $106/225$ & 78 & 3156 & 140 & 26820 & 156 & 6518 & 67 & 140 \\
+16 & $603/1280$ & 91 & 3537 & 140 & 28753 & 134 & 7255 & 132 & 142 \\
+17 & $137/289$ & 105 & 3949 & 129 & 29780 & 109 & 4849 & 99 & 76 \\
+18 & $2611/5508$ & 120 & 5052 & 127 & 44256 & 152 & 13957 & 119 & 299 \\
+19 & $172/361$ & 136 & 5514 & 140 & 43947 & 117 & 9379 & 129 & 148 \\
+20 & $3621/7600$ & 153 & 7064 & 162 & 73262 & 240 & 31193 & 179 & 604 \\
+21 & $211/441$ & 171 & 7866 & 168 & 76355 & 172 & 18083 & 101 & 300 \\
+22 & $1621/3388$ & 190 & 8432 & 152 & 78150 & 189 & 22235 & 151 & 366 \\
+23 & $254/529$ & 210 & 9232 & 162 & 77898 & 182 & 17186 & 113 & 220 \\
+24 & $6361/13248$ & 231 & 11406 & 228 & 118612 & 211 & 48949 & 263 & 941 \\
+25 & $301/625$ & 253 & 12153 & 189 & 115559 & 215 & 26072 & 189 & 296 \\
+26 & $8139/16900$ & 276 & 14202 & 176 & 152413 & 224 & 62671 & 239 & 844 \\
+27 & $352/729$ & 300 & 15361 & 200 & 153084 & 174 & 36101 & 137 & 550 \\
+28 & $3407/7056$ & 325 & 16929 & 207 & 175946 & 170 & 50911 & 159 & 790 \\
+29 & $407/841$ & 351 & 17645 & 196 & 171624 & 162 & 35485 & 149 & 357 \\
+30 & $12631/26100$ & 378 & 20857 & 201 & 235600 & 195 & 84389 & 233 & 1295 \\
+
+\bottomrule
+\end{longtable}}
+
+\begin{thebibliography}{99}
+\bibitem{All26} J.~Allikvere, \emph{Fourteen and fifteen lonely runners}, preprint, arXiv:2609.02604, 2026.
+\bibitem{BNV22} A.~Bhardwaj, V.~Narayanan, H.~Venkataraman, \emph{A few more lonely runners}, preprint, arXiv:2211.08749, 2022. \href{https://doi.org/10.48550/arXiv.2211.08749}{doi:10.48550/arXiv.2211.08749}
+\bibitem{PS25} G.~Perarnau, O.~Serra, \emph{The Lonely Runner Conjecture turns 60}, Computer Science Review (2025), 100798. \href{https://doi.org/10.1016/j.cosrev.2025.100798}{doi:10.1016/j.cosrev.2025.100798}
+\bibitem{Rif22} L.~Rifford, \emph{On the time for a runner to get lonely}, Acta Appl.\ Math.\ \textbf{180} (2022), 15. \href{https://doi.org/10.1007/s10440-022-00515-9}{doi:10.1007/s10440-022-00515-9}
+\bibitem{Ros25a} M.~Rosenfeld, \emph{The lonely runner conjecture holds for eight runners}, preprint, arXiv:2509.14111, 2025.
+\bibitem{Ros25b} M.~Rosenfeld, \emph{The lonely runner conjecture holds for nine runners}, preprint, arXiv:2512.01912, 2025.
+\bibitem{ST26} T.~Sungkawichai, T.~Trakulthongchai, \emph{Eleven, twelve, and thirteen lonely runners}, preprint, arXiv:2604.23906, 2026.
+\bibitem{Tra25} T.~Trakulthongchai, \emph{Nine and ten lonely runners}, preprint, arXiv:2511.22427, 2025.
+\bibitem{Zha26} Y.~Zhang, \emph{Tight instances of the Lonely Runner Conjecture: one-entry modifications and the growth of speeds}, preprint, arXiv:2608.13599, 2026. \href{https://doi.org/10.48550/arXiv.2608.13599}{doi:10.48550/arXiv.2608.13599}
+\end{thebibliography}
+
+\end{document}

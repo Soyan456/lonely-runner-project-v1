@@ -1,7 +1,8 @@
 # How long can the lonely runner wait?
 
 Code, data, formal proofs and computer certificates for the paper
-*How long can the lonely runner wait?* by Efrain Calles-Arnaiz.
+*How long can the lonely runner wait?* by Efrain Calles-Arnaiz
+([PDF](paper/first_lonely_time.pdf), [LaTeX source](paper/first_lonely_time.tex)).
 
 ## The question
 
@@ -46,6 +47,7 @@ lonely time in (0, 1), and τ(n) is the largest T(V) over all speed sets that ha
 
 | Path | What it is |
 |---|---|
+| `paper/` | The paper: `first_lonely_time.tex` and the compiled PDF |
 | `c/lonely.c` | Exact-arithmetic C program that computes first lonely times |
 | `data/first_lonely_times.csv` | The paper's values for n = 3 to 60, produced by `lonely.c` |
 | `LonelyRunner/`, `LonelyRunner.lean`, `CheckAxioms.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lean 4 + Mathlib formalization (section below) |
@@ -81,6 +83,10 @@ python3 verify.py ../certificates/cert3_n*.txt     # three changes, about 15 min
 Each file prints `OK` with counts, or `FAIL` with the first problem found. The small
 exceptions (n = 7, 8 for two changes; n = 8, 9 for three changes) are printed with their
 exact first lonely times.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
 
 ## Lean 4 formalization
 

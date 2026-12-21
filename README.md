@@ -1,4 +1,88 @@
-# Lean 4 formalization: "How long can the lonely runner wait?"
+# How long can the lonely runner wait?
+
+Code, data, formal proofs and computer certificates for the paper
+*How long can the lonely runner wait?* by Efrain Calles-Arnaiz.
+
+## The question
+
+Take n runners on a circular track of length 1, one standing still and the others
+with distinct positive integer speeds V = {v₁, …, v_{n−1}}. A runner with speed v is
+**lonely** at time t if ‖t v‖ ≥ 1/n, where ‖x‖ is the distance from x to the nearest
+integer. The Lonely Runner Conjecture says every such V has a time at which all moving
+runners are lonely. This project asks **how long that can take**: T(V) is the first
+lonely time in (0, 1), and τ(n) is the largest T(V) over all speed sets that have one.
+
+## Main results
+
+* **Best replacement of speed 2 (Theorem 3.5).** Start from S′ = {1, 3, 4, …, n−1}
+  and add one speed w. The latest first lonely time is
+
+  - F(n) = 1/2 − (n−2)/(2n²) for odd n, attained only by w = n;
+  - F(n) = 1/2 − (n²/2 − n − 1)/(n²(n−1)) for even n, attained only by w = n(n−1).
+
+  So τ(n) ≥ F(n) (Corollary 3.6).
+* **Keeping speed 2 never wins (Corollary 4.2).** Any set containing speed 2 has
+  T(V) ≤ 1/2 − 1/(2n) < F(n).
+* **Two and three changes (Theorems 5.5 and 5.6).** Replace two speeds of
+  {1, 2, …, n−1}, speed 2 among them, by two new speeds: no such set beats F(n) for
+  9 ≤ n ≤ 57. With three replaced speeds, none beats F(n) for 10 ≤ n ≤ 30. These are computer-assisted, with certificates checked by an
+  independent program.
+* **Small n are different.** For n = 6, 7, 8, 9 there are sets that beat F(n), for
+  example T(1, 5, 6, 7, 8) = 19/42 for n = 6.
+* **Conjecture 7.1.** τ(n) = F(n) for every n ≥ 10.
+
+## How each result is checked
+
+| Result | By hand (paper) | Lean 4 | Computer certificate |
+|---|---|---|---|
+| Lemma 2.2, Lemma 3.4, Theorem 4.1, Corollary 4.2 | ✓ | ✓ | |
+| Gap Lemma (Lemma 3.1) | ✓ | ✓ | |
+| Theorem 3.5 and Corollary 3.6 | ✓ | ✓ | |
+| Theorem 5.5 (two changes, 9 ≤ n ≤ 57) | reduction only | | ✓ (`verify.py`, plus C++ cross-check) |
+| Theorem 5.6 (three changes, 10 ≤ n ≤ 30) | reduction only | | ✓ (`verify.py`, plus C cross-check) |
+| Table values (n = 3 to 60) | | | `c/lonely.c` → `data/first_lonely_times.csv` |
+
+## Repository contents
+
+| Path | What it is |
+|---|---|
+| `c/lonely.c` | Exact-arithmetic C program that computes first lonely times |
+| `data/first_lonely_times.csv` | The paper's values for n = 3 to 60, produced by `lonely.c` |
+| `LonelyRunner/`, `LonelyRunner.lean`, `CheckAxioms.lean`, `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Lean 4 + Mathlib formalization (section below) |
+| `lonely_runner_verification/` | Certificates, the independent checker `verify.py`, cross-check programs and logs for Theorems 5.5 and 5.6 (it has its own README) |
+
+## Reproduce the CSV
+
+Needs gcc or clang (the program uses `__int128`).
+
+```
+cd c
+cc -O2 -o lonely lonely.c
+./lonely table 60 > ../data/first_lonely_times.csv
+```
+
+Other modes:
+
+```
+./lonely set 7 1 3 4 5 7 18     # first lonely time of one set (prints 19/42)
+./lonely onechange n cap        # best single change, added speeds up to cap
+```
+
+## Check the certificates
+
+Python 3.8 or later, standard library only.
+
+```
+cd lonely_runner_verification/programs
+python3 verify.py ../certificates/cert2_n*.txt     # two changes, about 1 minute
+python3 verify.py ../certificates/cert3_n*.txt     # three changes, about 15 minutes
+```
+
+Each file prints `OK` with counts, or `FAIL` with the first problem found. The small
+exceptions (n = 7, 8 for two changes; n = 8, 9 for three changes) are printed with their
+exact first lonely times.
+
+## Lean 4 formalization
 
 Machine-checked proofs (Lean 4 + Mathlib) of the analytic results of the paper.
 Every theorem listed below is proved completely: `CheckAxioms.lean` shows that each one
@@ -7,7 +91,7 @@ and no file contains `sorry`.
 
 Toolchain: `leanprover/lean4:v4.37.0-rc2`, Mathlib commit `9f5e3ee2`.
 
-## Build
+### Build
 
 ```
 lake exe cache get        # downloads prebuilt Mathlib (a few minutes)
@@ -15,7 +99,7 @@ lake build                # builds the four files below
 lake env lean CheckAxioms.lean
 ```
 
-## Definitions (Definition 1.1)
+### Definitions (Definition 1.1)
 
 | Lean | Paper |
 |---|---|
@@ -28,7 +112,7 @@ lake env lean CheckAxioms.lean
 First lonely times are expressed without a minimum: "T(V) = F" is stated as
 "F is a lonely time and no t in (0, F) is", and "T(V) ≤ x" as "there is a lonely time in (0, x]".
 
-## What is proved
+### What is proved
 
 | Lean theorem (file) | Paper |
 |---|---|
@@ -48,11 +132,11 @@ The even case of `replace2_even` uses a slightly different argument from the pap
 (n−1) ∤ c, the speed nc is at distance ≥ 1/(n−1) from the integers at t = 1/2 − E(n),
 because gcd(n/2 − 1, n − 1) = 1.
 
-## Not formalized
+### Not formalized
 
 * The computer-assisted Theorems 5.5 and 5.6 (two and three changes) and the reduction behind
   them (General Gap Lemma 5.1, covering bound 5.2, one-window Lemma 5.3, Proposition 5.4).
   These are checked by the exact-arithmetic certificates and the independent checker in the
-  separate verification package.
+  `lonely_runner_verification/` folder.
 * Lemma 7.2, Appendix A (algorithm correctness) and the exact first lonely time of
   S′ ∪ {nc} for every c (only the optimality bound above is formalized).

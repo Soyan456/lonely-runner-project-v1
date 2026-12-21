@@ -1,0 +1,59 @@
+n,moving_speeds_k,parity,F_exact,F_decimal,half_minus_1_over_2n,extremal_added_speed,extremal_set,T_extremal_exact,T_extremal_equals_F,best_one_change_search_cap,best_one_change,best_one_change_T,best_one_change_equals_F,slowest_known_set,slowest_known_T,slowest_known_T_decimal,slowest_known_changes,status
+3,2,odd,4/9,0.4444444444,0.3333333333,3,"S' u {3}",4/9,yes,24,"replace 2 by 3",4/9,yes,"S' u {3}",4/9,0.4444444444,1,F(n); best found by search
+4,3,even,7/16,0.4375000000,0.3750000000,12,"S' u {12}",7/16,yes,48,"replace 2 by 12",7/16,yes,"S' u {12}",7/16,0.4375000000,1,F(n); best found by search
+5,4,odd,11/25,0.4400000000,0.4000000000,5,"S' u {5}",11/25,yes,80,"replace 2 by 5",11/25,yes,"S' u {5}",11/25,0.4400000000,1,F(n); best found by search
+6,5,even,79/180,0.4388888889,0.4166666667,30,"S' u {30}",79/180,yes,120,"replace 2 by 30",79/180,yes,"(1 5 6 7 8)",19/42,0.4523809524,3,beats F(n); found by search (not proved slowest)
+7,6,odd,22/49,0.4489795918,0.4285714286,7,"S' u {7}",22/49,yes,168,"replace 2 by 7",22/49,yes,"(1 3 4 5 7 18)",19/42,0.4523809524,2,beats F(n); found by search (not proved slowest)
+8,7,even,201/448,0.4486607143,0.4375000000,56,"S' u {56}",201/448,yes,224,"replace 2 by 56",201/448,yes,"(1 5 6 7 8 11 13)",49/104,0.4711538462,3,beats F(n); found by search (not proved slowest)
+9,8,odd,37/81,0.4567901235,0.4444444444,9,"S' u {9}",37/81,yes,288,"replace 2 by 9",37/81,yes,"(1 5 6 7 8 11 13 54)",55/117,0.4700854701,3,beats F(n); found by search (not proved slowest)
+10,9,even,137/300,0.4566666667,0.4500000000,90,"S' u {90}",137/300,yes,360,"replace 2 by 90",137/300,yes,"S' u {90}",137/300,0.4566666667,1,F(n); proved: no set within 3 changes beats it
+11,10,odd,56/121,0.4628099174,0.4545454545,11,"S' u {11}",56/121,yes,440,"replace 2 by 11",56/121,yes,"S' u {11}",56/121,0.4628099174,1,F(n); proved: no set within 3 changes beats it
+12,11,even,733/1584,0.4627525253,0.4583333333,132,"S' u {132}",733/1584,yes,528,"replace 2 by 132",733/1584,yes,"S' u {132}",733/1584,0.4627525253,1,F(n); proved: no set within 3 changes beats it
+13,12,odd,79/169,0.4674556213,0.4615384615,13,"S' u {13}",79/169,yes,624,"replace 2 by 13",79/169,yes,"S' u {13}",79/169,0.4674556213,1,F(n); proved: no set within 3 changes beats it
+14,13,even,1191/2548,0.4674254317,0.4642857143,182,"S' u {182}",1191/2548,yes,728,"replace 2 by 182",1191/2548,yes,"S' u {182}",1191/2548,0.4674254317,1,F(n); proved: no set within 3 changes beats it
+15,14,odd,106/225,0.4711111111,0.4666666667,15,"S' u {15}",106/225,yes,840,"replace 2 by 15",106/225,yes,"S' u {15}",106/225,0.4711111111,1,F(n); proved: no set within 3 changes beats it
+16,15,even,603/1280,0.4710937500,0.4687500000,240,"S' u {240}",603/1280,yes,960,"replace 2 by 240",603/1280,yes,"S' u {240}",603/1280,0.4710937500,1,F(n); proved: no set within 3 changes beats it
+17,16,odd,137/289,0.4740484429,0.4705882353,17,"S' u {17}",137/289,yes,1088,"replace 2 by 17",137/289,yes,"S' u {17}",137/289,0.4740484429,1,F(n); proved: no set within 3 changes beats it
+18,17,even,2611/5508,0.4740377633,0.4722222222,306,"S' u {306}",2611/5508,yes,1224,"replace 2 by 306",2611/5508,yes,"S' u {306}",2611/5508,0.4740377633,1,F(n); proved: no set within 3 changes beats it
+19,18,odd,172/361,0.4764542936,0.4736842105,19,"S' u {19}",172/361,yes,1368,"replace 2 by 19",172/361,yes,"S' u {19}",172/361,0.4764542936,1,F(n); proved: no set within 3 changes beats it
+20,19,even,3621/7600,0.4764473684,0.4750000000,380,"S' u {380}",3621/7600,yes,1520,"replace 2 by 380",3621/7600,yes,"S' u {380}",3621/7600,0.4764473684,1,F(n); proved: no set within 3 changes beats it
+21,20,odd,211/441,0.4784580499,0.4761904762,21,"S' u {21}",211/441,yes,1680,"replace 2 by 21",211/441,yes,"S' u {21}",211/441,0.4784580499,1,F(n); proved: no set within 3 changes beats it
+22,21,even,1621/3388,0.4784533648,0.4772727273,462,"S' u {462}",1621/3388,yes,1848,"replace 2 by 462",1621/3388,yes,"S' u {462}",1621/3388,0.4784533648,1,F(n); proved: no set within 3 changes beats it
+23,22,odd,254/529,0.4801512287,0.4782608696,23,"S' u {23}",254/529,yes,2024,"replace 2 by 23",254/529,yes,"S' u {23}",254/529,0.4801512287,1,F(n); proved: no set within 3 changes beats it
+24,23,even,6361/13248,0.4801479469,0.4791666667,552,"S' u {552}",6361/13248,yes,2208,"replace 2 by 552",6361/13248,yes,"S' u {552}",6361/13248,0.4801479469,1,F(n); proved: no set within 3 changes beats it
+25,24,odd,301/625,0.4816000000,0.4800000000,25,"S' u {25}",301/625,yes,2400,"replace 2 by 25",301/625,yes,"S' u {25}",301/625,0.4816000000,1,F(n); proved: no set within 3 changes beats it
+26,25,even,8139/16900,0.4815976331,0.4807692308,650,"S' u {650}",8139/16900,yes,2600,"replace 2 by 650",8139/16900,yes,"S' u {650}",8139/16900,0.4815976331,1,F(n); proved: no set within 3 changes beats it
+27,26,odd,352/729,0.4828532236,0.4814814815,27,"S' u {27}",352/729,yes,2808,"replace 2 by 27",352/729,yes,"S' u {27}",352/729,0.4828532236,1,F(n); proved: no set within 3 changes beats it
+28,27,even,3407/7056,0.4828514739,0.4821428571,756,"S' u {756}",3407/7056,yes,3024,"replace 2 by 756",3407/7056,yes,"S' u {756}",3407/7056,0.4828514739,1,F(n); proved: no set within 3 changes beats it
+29,28,odd,407/841,0.4839476813,0.4827586207,29,"S' u {29}",407/841,yes,3248,"replace 2 by 29",407/841,yes,"S' u {29}",407/841,0.4839476813,1,F(n); proved: no set within 3 changes beats it
+30,29,even,12631/26100,0.4839463602,0.4833333333,870,"S' u {870}",12631/26100,yes,3480,"replace 2 by 870",12631/26100,yes,"S' u {870}",12631/26100,0.4839463602,1,F(n); proved: no set within 3 changes beats it
+31,30,odd,466/961,0.4849115505,0.4838709677,31,"S' u {31}",466/961,yes,3720,"replace 2 by 31",466/961,yes,"S' u {31}",466/961,0.4849115505,1,F(n); proved: no set within 2 changes beats it
+32,31,even,15393/31744,0.4849105343,0.4843750000,992,"S' u {992}",15393/31744,yes,3968,"replace 2 by 992",15393/31744,yes,"S' u {992}",15393/31744,0.4849105343,1,F(n); proved: no set within 2 changes beats it
+33,32,odd,529/1089,0.4857667585,0.4848484848,33,"S' u {33}",529/1089,yes,4224,"replace 2 by 33",529/1089,yes,"S' u {33}",529/1089,0.4857667585,1,F(n); proved: no set within 2 changes beats it
+34,33,even,6177/12716,0.4857659641,0.4852941176,1122,"S' u {1122}",6177/12716,yes,4488,"replace 2 by 1122",6177/12716,yes,"S' u {1122}",6177/12716,0.4857659641,1,F(n); proved: no set within 2 changes beats it
+35,34,odd,596/1225,0.4865306122,0.4857142857,35,"S' u {35}",596/1225,yes,4760,"replace 2 by 35",596/1225,yes,"S' u {35}",596/1225,0.4865306122,1,F(n); proved: no set within 2 changes beats it
+36,35,even,22069/45360,0.4865299824,0.4861111111,1260,"S' u {1260}",22069/45360,yes,5040,"replace 2 by 1260",22069/45360,yes,"S' u {1260}",22069/45360,0.4865299824,1,F(n); proved: no set within 2 changes beats it
+37,36,odd,667/1369,0.4872169467,0.4864864865,37,"S' u {37}",667/1369,yes,5328,"replace 2 by 37",667/1369,yes,"S' u {37}",667/1369,0.4872169467,1,F(n); proved: no set within 2 changes beats it
+38,37,even,26031/53428,0.4872164408,0.4868421053,1406,"S' u {1406}",26031/53428,yes,5624,"replace 2 by 1406",26031/53428,yes,"S' u {1406}",26031/53428,0.4872164408,1,F(n); proved: no set within 2 changes beats it
+39,38,odd,742/1521,0.4878369494,0.4871794872,39,"S' u {39}",742/1521,yes,5928,"replace 2 by 39",742/1521,yes,"S' u {39}",742/1521,0.4878369494,1,F(n); proved: no set within 2 changes beats it
+40,39,even,10147/20800,0.4878365385,0.4875000000,1560,"S' u {1560}",10147/20800,yes,6240,"replace 2 by 1560",10147/20800,yes,"S' u {1560}",10147/20800,0.4878365385,1,F(n); proved: no set within 2 changes beats it
+41,40,odd,821/1681,0.4883997620,0.4878048780,41,"S' u {41}",821/1681,yes,6560,"replace 2 by 41",821/1681,yes,"S' u {41}",821/1681,0.4883997620,1,F(n); proved: no set within 2 changes beats it
+42,41,even,35323/72324,0.4883994248,0.4880952381,1722,"S' u {1722}",35323/72324,yes,6888,"replace 2 by 1722",35323/72324,yes,"S' u {1722}",35323/72324,0.4883994248,1,F(n); proved: no set within 2 changes beats it
+43,42,odd,904/1849,0.4889129259,0.4883720930,43,"S' u {43}",904/1849,yes,7224,"replace 2 by 43",904/1849,yes,"S' u {43}",904/1849,0.4889129259,1,F(n); proved: no set within 2 changes beats it
+44,43,even,40701/83248,0.4889126466,0.4886363636,1892,"S' u {1892}",40701/83248,yes,7568,"replace 2 by 1892",40701/83248,yes,"S' u {1892}",40701/83248,0.4889126466,1,F(n); proved: no set within 2 changes beats it
+45,44,odd,991/2025,0.4893827160,0.4888888889,45,"S' u {45}",991/2025,yes,7920,"replace 2 by 45",991/2025,yes,"S' u {45}",991/2025,0.4893827160,1,F(n); proved: no set within 2 changes beats it
+46,45,even,15533/31740,0.4893824827,0.4891304348,2070,"S' u {2070}",15533/31740,yes,8280,"replace 2 by 2070",15533/31740,yes,"S' u {2070}",15533/31740,0.4893824827,1,F(n); proved: no set within 2 changes beats it
+47,46,odd,1082/2209,0.4898143957,0.4893617021,47,"S' u {47}",1082/2209,yes,8648,"replace 2 by 47",1082/2209,yes,"S' u {47}",1082/2209,0.4898143957,1,F(n); proved: no set within 2 changes beats it
+48,47,even,53041/108288,0.4898141992,0.4895833333,2256,"S' u {2256}",53041/108288,yes,9024,"replace 2 by 2256",53041/108288,yes,"S' u {2256}",53041/108288,0.4898141992,1,F(n); proved: no set within 2 changes beats it
+49,48,odd,1177/2401,0.4902124115,0.4897959184,49,"S' u {49}",1177/2401,yes,9408,"replace 2 by 49",1177/2401,yes,"S' u {49}",1177/2401,0.4902124115,1,F(n); proved: no set within 2 changes beats it
+50,49,even,60051/122500,0.4902122449,0.4900000000,2450,"S' u {2450}",60051/122500,yes,9800,"replace 2 by 2450",60051/122500,yes,"S' u {2450}",60051/122500,0.4902122449,1,F(n); proved: no set within 2 changes beats it
+51,50,odd,1276/2601,0.4905805459,0.4901960784,51,"S' u {51}",1276/2601,yes,10200,"replace 2 by 51",1276/2601,yes,"S' u {51}",1276/2601,0.4905805459,1,F(n); proved: no set within 2 changes beats it
+52,51,even,22551/45968,0.4905804038,0.4903846154,2652,"S' u {2652}",22551/45968,yes,10608,"replace 2 by 2652",22551/45968,yes,"S' u {2652}",22551/45968,0.4905804038,1,F(n); proved: no set within 2 changes beats it
+53,52,odd,1379/2809,0.4909220363,0.4905660377,53,"S' u {53}",1379/2809,yes,11024,"replace 2 by 53",1379/2809,yes,"S' u {53}",1379/2809,0.4909220363,1,F(n); proved: no set within 2 changes beats it
+54,53,even,75871/154548,0.4909219142,0.4907407407,2862,"S' u {2862}",75871/154548,yes,11448,"replace 2 by 2862",75871/154548,yes,"S' u {2862}",75871/154548,0.4909219142,1,F(n); proved: no set within 2 changes beats it
+55,54,odd,1486/3025,0.4912396694,0.4909090909,55,"S' u {55}",1486/3025,yes,11880,"replace 2 by 55",1486/3025,yes,"S' u {55}",1486/3025,0.4912396694,1,F(n); proved: no set within 2 changes beats it
+56,55,even,84729/172480,0.4912395640,0.4910714286,3080,"S' u {3080}",84729/172480,yes,12320,"replace 2 by 3080",84729/172480,yes,"S' u {3080}",84729/172480,0.4912395640,1,F(n); proved: no set within 2 changes beats it
+57,56,odd,1597/3249,0.4915358572,0.4912280702,57,"S' u {57}",1597/3249,yes,12768,"replace 2 by 57",1597/3249,yes,"S' u {57}",1597/3249,0.4915358572,1,F(n); proved: no set within 2 changes beats it
+58,57,even,31417/63916,0.4915357657,0.4913793103,3306,"S' u {3306}",31417/63916,yes,13224,"replace 2 by 3306",31417/63916,yes,"S' u {3306}",31417/63916,0.4915357657,1,F(n); proved lower bound tau(n) >= F(n)
+59,58,odd,1712/3481,0.4918126975,0.4915254237,59,"S' u {59}",1712/3481,yes,13688,"replace 2 by 59",1712/3481,yes,"S' u {59}",1712/3481,0.4918126975,1,F(n); proved lower bound tau(n) >= F(n)
+60,59,even,104461/212400,0.4918126177,0.4916666667,3540,"S' u {3540}",104461/212400,yes,14160,"replace 2 by 3540",104461/212400,yes,"S' u {3540}",104461/212400,0.4918126177,1,F(n); proved lower bound tau(n) >= F(n)
